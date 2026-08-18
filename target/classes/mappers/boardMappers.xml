@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+  
+<mapper namespace="boardMapper">
+	<!-- SELECT -->
+	<select id="findBoardSummaryList" resultType="BoardVo">
+		SELECT 
+			id, 
+			title, 
+			nickname, 
+			created_at
+		FROM 
+			BOARD.board
+		WHERE 
+			is_deleted != 1
+		ORDER BY 
+			id DESC
+	</select>
+	
+	<select id="findBoardDetailById" parameterType="long" resultType="BoardVo">
+		SELECT 
+			id, 
+			title, 
+			nickname, 
+			content
+		FROM 
+			BOARD.board
+		WHERE 
+			id = #{id}
+	</select>
+	
+	<!-- INSERT -->
+	<insert id="createBoard" parameterType="boardVo">
+		<selectKey keyProperty="id" resultType="long" order="BEFORE">
+			SELECT 
+				BOARD.BOARD_SEQ.NEXTVAL 
+			FROM 
+				DUAL
+		</selectKey>
+		
+		INSERT INTO 
+			BOARD.board ( 
+					id, 
+					title, 
+					nickname, 
+					content, 
+					created_at, 
+					updated_at 
+	    	) VALUES ( 
+   				    #{id}, 
+	    		    #{title}, 
+	    		    #{nickname}, 
+	    		    #{content}, 
+	    		    SYSDATE, 
+	    		    SYSDATE
+			)
+	</insert>
+	
+	<!-- UPDATE -->
+	<update id="modifyBoard" parameterType="boardVo">
+		UPDATE 
+			BOARD.board 
+		SET 
+			title = #{title}, 
+			content = #{content}, 
+			nickname=#{nickname}
+		WHERE 
+			id = #{id}
+	</update>
+	
+	<update id="softDeleteBoardById" parameterType="long">
+		UPDATE 
+			BOARD.board 
+		SET 
+			is_deleted = 1, 
+			is_deleted_at = SYSDATE
+		WHERE 
+			id = #{id}
+	</update>
+	
+	<update id="softDeleteBoardsByIds" parameterType="list">
+	    UPDATE 
+	    	BOARD.board
+	    SET 
+	        is_deleted = '1',
+	        is_deleted_at = SYSDATE
+	    WHERE 
+	    	ID IN
+			    <foreach item="id" collection="list" open="(" separator="," close=")">
+			        #{id}
+			    </foreach>
+	</update>
+</mapper>
